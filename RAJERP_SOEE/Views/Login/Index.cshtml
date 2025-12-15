@@ -1,0 +1,94 @@
+﻿@{
+    ViewBag.Title = "Login";
+    Layout = null;   <!-- No layout for login page -->
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Login</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding-top: 80px;
+        }
+
+        .login-box {
+            width: 340px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+            .login-box h2 {
+                text-align: center;
+                margin-bottom: 20px;
+                font-weight: normal;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+            .btn:hover {
+                background: #0056b3;
+            }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-box">
+        <h2>Login</h2>
+
+        <form method="post" action="/Login/Index">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Login</button>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="text-danger">@ViewBag.Error</div>
+            }
+        </form>
+
+
+
+
+
+    </div>
+</body>
+</html>

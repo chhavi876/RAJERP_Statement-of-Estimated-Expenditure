@@ -1,0 +1,104 @@
+﻿@model RAJERP_SOEE.Models.ViewModels.SOEEItemVM
+@{
+    int index = ViewData["Index"] != null ? (int)ViewData["Index"] : 0;
+    var serviceTypes = ViewData["ServiceTypes"] as SelectList;
+
+}
+
+
+<tr class="itemRow">
+    <td>
+        <select name="SOEEItems[@index].ServiceTypeID"
+                class="form-control serviceType">
+            <option value="">-- Select --</option>
+            @if (serviceTypes != null)
+            {
+                foreach (var s in serviceTypes)
+                {
+                    <option value="@s.Value"
+                            @(Model.ServiceTypeID.ToString() == s.Value ? "selected" : "")>
+                        @s.Text
+                    </option>
+                }
+            }
+
+        </select>
+    </td>
+
+    <td>
+        <input name="SOEEItems[@index].DescriptionOfWork"
+               value="@Model.DescriptionOfWork"
+               class="form-control description" />
+    </td>
+
+    <td>
+        <input name="SOEEItems[@index].Quantity"
+               value="@Model.Quantity"
+               class="form-control qty"
+               type="number"
+               min="0" />
+    </td>
+
+    <td>
+        <input name="SOEEItems[@index].Unit"
+               value="@Model.Unit"
+               class="form-control unit" />
+    </td>
+
+    <td>
+        <input name="SOEEItems[@index].UnitCost"
+               value="@Model.UnitCost"
+               class="form-control unitCost"
+               type="number"
+               step="0.01" />
+    </td>
+
+    <td>
+        <input class="form-control total"
+               value="@Model.TotalAmount"
+               readonly />
+    </td>
+
+    <td>
+        <input class="form-control rislRate"
+               value="@Model.RislRate"
+               readonly />
+    </td>
+
+    <td>
+        <input class="form-control rislAmt"
+               value="@Model.RislAmount"
+               readonly />
+    </td>
+
+    <td>
+        <input class="form-control cgstAmt"
+               value="@Model.CgstAmount"
+               readonly />
+    </td>
+
+    <td>
+        <input class="form-control sgstAmt"
+               value="@Model.SgstAmount"
+               readonly />
+    </td>
+
+    <td>
+        <input class="form-control grandTotal"
+               value="@Model.GrandTotal"
+               readonly />
+    </td>
+
+    <td>
+        <button type="button" class="btn btn-danger removeRow">X</button>
+    </td>
+
+    @* Hidden fields for POST *@
+    <input type="hidden" name="SOEEItems[@index].ItemID" value="@Model.ItemID" />
+    <input type="hidden" name="SOEEItems[@index].TotalAmount" value="@Model.TotalAmount" />
+    <input type="hidden" name="SOEEItems[@index].RislRate" value="@Model.RislRate" />
+    <input type="hidden" name="SOEEItems[@index].RislAmount" value="@Model.RislAmount" />
+    <input type="hidden" name="SOEEItems[@index].CgstAmount" value="@Model.CgstAmount" />
+    <input type="hidden" name="SOEEItems[@index].SgstAmount" value="@Model.SgstAmount" />
+    <input type="hidden" name="SOEEItems[@index].GrandTotal" value="@Model.GrandTotal" />
+</tr>

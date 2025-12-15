@@ -1,0 +1,242 @@
+﻿@model RAJERP_SOEE.Models.ViewModels.SOEEVM
+@{
+    ViewBag.Title = "Edit SOEE";
+}
+
+<h3>Edit SOEE</h3>
+<hr />
+
+@using (Html.BeginForm("Edit", "SOEE", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.SOEEID)
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Ref No</label>
+                @Html.TextBoxFor(m => m.RefNo, new { @class = "form-control" })
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}",
+                new { @class = "form-control", type = "date" })
+            </div>
+
+            <div class="form-group">
+                <label>Project</label>
+                @Html.DropDownListFor(m => m.ProjectID,
+        (SelectList)ViewBag.Projects,
+        "-- Select Project --",
+        new { @class = "form-control", id = "ProjectID" })
+
+                <div style="margin-top:6px;">
+                    <a href="javascript:void(0)" onclick="openProjectPopup()" class="btn btn-xs btn-default">
+                        + Add Project
+                    </a>
+                    <button type="button" class="btn btn-xs btn-info" id="refreshProjects">
+                        Refresh Projects
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <label>Customer</label>
+                @Html.DropDownListFor(m => m.CustomerID,
+                (SelectList)ViewBag.Customers,
+                "-- Select Customer --",
+                new { @class = "form-control", id = "CustomerDropdown" })
+            </div>
+
+            <div class="form-group">
+                <label>Mark To</label>
+                @Html.TextBoxFor(m => m.MarkTo, new { @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Subject</label>
+                @Html.TextBoxFor(m => m.Subject, new { @class = "form-control" })
+            </div>
+
+            <div class="form-group">
+                <label>Reference</label>
+                @Html.TextBoxFor(m => m.ReferenceText, new { @class = "form-control" })
+            </div>
+
+            <div class="form-group">
+                <label>Content</label>
+                @Html.TextAreaFor(m => m.Content,
+                new { @class = "form-control", rows = 4 })
+            </div>
+        </div>
+    </div>
+
+    <hr />
+    <h4>Service Items</h4>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped" id="itemsTable">
+            <thead>
+                <tr>
+                    <th>Service Type</th>
+                    <th>Description</th>
+                    <th style="width:70px">Qty</th>
+                    <th style="width:90px">Unit</th>
+                    <th style="width:100px">Unit Cost</th>
+                    <th>Total</th>
+                    <th>RISL %</th>
+                    <th>RISL Amt</th>
+                    <th>CGST</th>
+                    <th>SGST</th>
+                    <th>Grand Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody id="itemRows">
+                @for (int i = 0; i < Model.SOEEItems.Count; i++)
+                {
+                    @Html.Partial(
+    "_SOEEItemRow",
+    Model.SOEEItems[i],
+    new ViewDataDictionary {
+        { "Index", i },
+        { "ServiceTypes", ViewBag.ServiceTypes }
+    }
+)
+
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <button type="button" class="btn btn-info" id="addRow">+ Add Row</button>
+
+    <hr />
+
+    <button type="submit" class="btn btn-success">Save Changes</button>
+    <a href="@Url.Action("Details", new { id = Model.SOEEID })" class="btn btn-secondary">Cancel</a>
+}
+
+@section scripts {
+    <script>
+
+    function recalcRow($row) {
+
+        let qty = parseFloat($row.find(".qty").val()) || 0;
+        let rate = parseFloat($row.find(".unitCost").val()) || 0;
+
+        let subTotal = qty * rate;
+
+        let serviceTypeId = parseInt($row.find(".serviceType").val()) || 0;
+        let projectId = parseInt($("#projectDropdown").val()) || 0;
+
+        if (!serviceTypeId || !projectId || subTotal === 0) {
+            return;
+        }
+
+        $.post('@Url.Action("GetChargePercent","SOEE")',
+            { projectId: projectId, serviceTypeId: serviceTypeId, amount: subTotal },
+            function (res) {
+
+                let rislRate = res.percentage || 0;
+                let cgstRate = res.cgst || 0;
+                let sgstRate = res.sgst || 0;
+
+                let rislAmt = subTotal * rislRate / 100;
+                let net = subTotal + rislAmt;
+
+                let cgstAmt = net * cgstRate / 100;
+                let sgstAmt = net * sgstRate / 100;
+
+                let grand = net + cgstAmt + sgstAmt;
+
+                $row.find(".total").val(subTotal.toFixed(2));
+                $row.find(".rislRate").val(rislRate.toFixed(2));
+                $row.find(".rislAmt").val(rislAmt.toFixed(2));
+                $row.find(".cgstRate").val(cgstRate.toFixed(2));
+                $row.find(".cgstAmt").val(cgstAmt.toFixed(2));
+                $row.find(".sgstRate").val(sgstRate.toFixed(2));
+                $row.find(".sgstAmt").val(sgstAmt.toFixed(2));
+                $row.find(".grandTotal").val(grand.toFixed(2));
+
+                // Hidden fields (for save)
+                $row.find("input[name$='.TotalAmount']").val(subTotal.toFixed(2));
+                $row.find("input[name$='.RislRate']").val(rislRate.toFixed(2));
+                $row.find("input[name$='.RislAmount']").val(rislAmt.toFixed(2));
+                $row.find("input[name$='.CgstAmount']").val(cgstAmt.toFixed(2));
+                $row.find("input[name$='.SgstAmount']").val(sgstAmt.toFixed(2));
+                $row.find("input[name$='.GrandTotal']").val(grand.toFixed(2));
+            });
+    }
+
+    // Recalculate on change
+    $(document).on("keyup change", ".qty, .unitCost, .serviceType", function () {
+        recalcRow($(this).closest("tr"));
+    });
+
+    // Add Row
+    $("#addRow").click(function () {
+        let index = $("#itemRows tr").length;
+        $.get("/SOEE/GetBlankRow?index=" + index, function (html) {
+            $("#itemRows").append(html);
+        });
+    });
+
+    // Remove row
+    $(document).on("click", ".removeRow", function () {
+        $(this).closest("tr").remove();
+    });
+
+    // 🔥 MOST IMPORTANT — recalc existing rows on load
+    $(document).ready(function () {
+        $("#itemRows tr").each(function () {
+            recalcRow($(this));
+        });
+    });
+
+
+
+    function openProjectPopup() {
+        var win = window.open("/Project/Create", "_blank", "width=800,height=700");
+
+        var timer = setInterval(function () {
+            if (win.closed) {
+                clearInterval(timer);
+                refreshProjects();
+            }
+        }, 500);
+    }
+
+    function refreshProjects() {
+        $.get("/Project/GetActiveProjects", function (data) {
+            var ddl = $("#ProjectID");
+            ddl.empty();
+            ddl.append(`<option value="">-- Select Project --</option>`);
+
+            $.each(data, function (i, p) {
+                ddl.append(`<option value="${p.ProjectID}">${p.ProjectName}</option>`);
+            });
+        });
+    }
+
+
+    </script>
+}
+
+
+<style>
+    #itemsTable th, #itemsTable td {
+        vertical-align: middle !important;
+        white-space: nowrap;
+    }
+
+    #itemsTable input,
+    #itemsTable select {
+        min-width: 80px;
+    }
+</style>

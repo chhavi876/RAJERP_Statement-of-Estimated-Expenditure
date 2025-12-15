@@ -1,0 +1,365 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="RAJERP_SOEE_DBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="ChargeSlab">
+    <Key>
+      <PropertyRef Name="ChargeSlabID" />
+    </Key>
+    <Property Name="ChargeSlabID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ServiceTypeID" Type="int" Nullable="false" />
+    <Property Name="MinProjectCost" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="MaxProjectCost" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="Percentage" Type="decimal" Precision="6" Scale="2" Nullable="false" />
+    <Property Name="EffectiveFrom" Type="date" Nullable="false" />
+    <Property Name="IsActive" Type="bit" Nullable="false" />
+    <Property Name="CgstPercent" Type="decimal" Precision="6" Scale="2" />
+    <Property Name="SgstPercent" Type="decimal" Precision="6" Scale="2" />
+  </EntityType>
+  <EntityType Name="Customers">
+    <Key>
+      <PropertyRef Name="CustomerID" />
+    </Key>
+    <Property Name="CustomerID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="CustomerName" Type="nvarchar" MaxLength="250" Nullable="false" />
+    <Property Name="ContactPerson" Type="nvarchar" MaxLength="150" />
+    <Property Name="Email" Type="nvarchar" MaxLength="200" />
+    <Property Name="Phone" Type="nvarchar" MaxLength="50" />
+    <Property Name="Address" Type="nvarchar" MaxLength="500" />
+    <Property Name="IsActive" Type="bit" Nullable="false" />
+    <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="Project">
+    <Key>
+      <PropertyRef Name="ProjectID" />
+    </Key>
+    <Property Name="ProjectID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ProjectCode" Type="nvarchar" MaxLength="100" />
+    <Property Name="ProjectName" Type="nvarchar" MaxLength="300" Nullable="false" />
+    <Property Name="CustomerName" Type="nvarchar" MaxLength="300" />
+    <Property Name="MarkTo" Type="nvarchar" MaxLength="300" />
+    <Property Name="ReferenceText" Type="nvarchar(max)" />
+    <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+    <Property Name="IsActive" Type="bit" Nullable="false" />
+    <Property Name="ProjectCost" Type="decimal" Precision="18" Scale="2" />
+  </EntityType>
+  <EntityType Name="ProjectChargeSlab">
+    <Key>
+      <PropertyRef Name="ProjectChargeSlabID" />
+    </Key>
+    <Property Name="ProjectChargeSlabID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ProjectID" Type="int" Nullable="false" />
+    <Property Name="ChargeSlabID" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="ServiceType">
+    <Key>
+      <PropertyRef Name="ServiceTypeID" />
+    </Key>
+    <Property Name="ServiceTypeID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ServiceTypeName" Type="nvarchar" MaxLength="200" Nullable="false" />
+    <Property Name="IsActive" Type="bit" Nullable="false" />
+  </EntityType>
+  <EntityType Name="SOEE">
+    <Key>
+      <PropertyRef Name="SOEEID" />
+    </Key>
+    <Property Name="SOEEID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="CustomerName" Type="nvarchar" MaxLength="200" />
+    <Property Name="Status" Type="nvarchar" MaxLength="50" />
+    <Property Name="CreatedDate" Type="datetime" />
+    <Property Name="RefNo" Type="nvarchar" MaxLength="200" />
+    <Property Name="Date" Type="date" Nullable="false" />
+    <Property Name="ProjectID" Type="int" />
+    <Property Name="MarkTo" Type="nvarchar" MaxLength="300" />
+    <Property Name="Subject" Type="nvarchar(max)" />
+    <Property Name="ReferenceText" Type="nvarchar(max)" />
+    <Property Name="Content" Type="nvarchar(max)" />
+    <Property Name="TotalAmount" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="CustomerID" Type="int" />
+  </EntityType>
+  <EntityType Name="SOEEApprovalHistory">
+    <Key>
+      <PropertyRef Name="HistoryID" />
+    </Key>
+    <Property Name="HistoryID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="SOEEID" Type="int" Nullable="false" />
+    <Property Name="ActionBy" Type="nvarchar" MaxLength="100" />
+    <Property Name="ActionDate" Type="datetime" Nullable="false" />
+    <Property Name="Status" Type="nvarchar" MaxLength="50" />
+    <Property Name="Remarks" Type="nvarchar(max)" />
+  </EntityType>
+  <EntityType Name="SOEEItem">
+    <Key>
+      <PropertyRef Name="ItemID" />
+    </Key>
+    <Property Name="ItemID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="SOEEID" Type="int" Nullable="false" />
+    <Property Name="ServiceTypeID" Type="int" />
+    <Property Name="DescriptionOfWork" Type="nvarchar(max)" />
+    <Property Name="Quantity" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="Unit" Type="nvarchar" MaxLength="50" />
+    <Property Name="UnitCost" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="TotalAmount" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="RislRate" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="RislAmount" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="CgstRate" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="CgstAmount" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="SgstRate" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="SgstAmount" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="GrandTotal" Type="decimal" Precision="18" Scale="2" />
+  </EntityType>
+  <EntityType Name="sysdiagrams">
+    <Key>
+      <PropertyRef Name="diagram_id" />
+    </Key>
+    <Property Name="name" Type="nvarchar" MaxLength="128" Nullable="false" />
+    <Property Name="principal_id" Type="int" Nullable="false" />
+    <Property Name="diagram_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="version" Type="int" />
+    <Property Name="definition" Type="varbinary(max)" />
+  </EntityType>
+  <EntityType Name="TaxRate">
+    <Key>
+      <PropertyRef Name="TaxRateID" />
+    </Key>
+    <Property Name="TaxRateID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TaxName" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="Percentage" Type="decimal" Precision="6" Scale="2" Nullable="false" />
+    <Property Name="EffectiveFrom" Type="date" Nullable="false" />
+    <Property Name="IsActive" Type="bit" Nullable="false" />
+  </EntityType>
+  <EntityType Name="UserRole">
+    <Key>
+      <PropertyRef Name="RoleID" />
+    </Key>
+    <Property Name="RoleID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="RoleName" Type="nvarchar" MaxLength="50" Nullable="false" />
+  </EntityType>
+  <EntityType Name="UserRoleMap">
+    <Key>
+      <PropertyRef Name="MapID" />
+    </Key>
+    <Property Name="MapID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="int" Nullable="false" />
+    <Property Name="RoleID" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="Users">
+    <Key>
+      <PropertyRef Name="UserID" />
+    </Key>
+    <Property Name="UserID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="Username" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="PasswordHash" Type="nvarchar" MaxLength="255" Nullable="false" />
+    <Property Name="FullName" Type="nvarchar" MaxLength="100" />
+    <Property Name="IsActive" Type="bit" Nullable="false" />
+  </EntityType>
+  <Association Name="FK_ChargeSlab_ServiceType">
+    <End Role="ServiceType" Type="Self.ServiceType" Multiplicity="1" />
+    <End Role="ChargeSlab" Type="Self.ChargeSlab" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ServiceType">
+        <PropertyRef Name="ServiceTypeID" />
+      </Principal>
+      <Dependent Role="ChargeSlab">
+        <PropertyRef Name="ServiceTypeID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Hist_SOEE">
+    <End Role="SOEE" Type="Self.SOEE" Multiplicity="1" />
+    <End Role="SOEEApprovalHistory" Type="Self.SOEEApprovalHistory" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="SOEE">
+        <PropertyRef Name="SOEEID" />
+      </Principal>
+      <Dependent Role="SOEEApprovalHistory">
+        <PropertyRef Name="SOEEID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_PCS_ChargeSlab">
+    <End Role="ChargeSlab" Type="Self.ChargeSlab" Multiplicity="1" />
+    <End Role="ProjectChargeSlab" Type="Self.ProjectChargeSlab" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ChargeSlab">
+        <PropertyRef Name="ChargeSlabID" />
+      </Principal>
+      <Dependent Role="ProjectChargeSlab">
+        <PropertyRef Name="ChargeSlabID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_PCS_Project">
+    <End Role="Project" Type="Self.Project" Multiplicity="1" />
+    <End Role="ProjectChargeSlab" Type="Self.ProjectChargeSlab" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Project">
+        <PropertyRef Name="ProjectID" />
+      </Principal>
+      <Dependent Role="ProjectChargeSlab">
+        <PropertyRef Name="ProjectID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_SOEE_Customer">
+    <End Role="Customers" Type="Self.Customers" Multiplicity="0..1" />
+    <End Role="SOEE" Type="Self.SOEE" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Customers">
+        <PropertyRef Name="CustomerID" />
+      </Principal>
+      <Dependent Role="SOEE">
+        <PropertyRef Name="CustomerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_SOEE_Project">
+    <End Role="Project" Type="Self.Project" Multiplicity="0..1" />
+    <End Role="SOEE" Type="Self.SOEE" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Project">
+        <PropertyRef Name="ProjectID" />
+      </Principal>
+      <Dependent Role="SOEE">
+        <PropertyRef Name="ProjectID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_SOEEItem_ServiceType">
+    <End Role="ServiceType" Type="Self.ServiceType" Multiplicity="0..1" />
+    <End Role="SOEEItem" Type="Self.SOEEItem" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ServiceType">
+        <PropertyRef Name="ServiceTypeID" />
+      </Principal>
+      <Dependent Role="SOEEItem">
+        <PropertyRef Name="ServiceTypeID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_SOEEItem_SOEE">
+    <End Role="SOEE" Type="Self.SOEE" Multiplicity="1" />
+    <End Role="SOEEItem" Type="Self.SOEEItem" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="SOEE">
+        <PropertyRef Name="SOEEID" />
+      </Principal>
+      <Dependent Role="SOEEItem">
+        <PropertyRef Name="SOEEID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_UserRoleMap_Role">
+    <End Role="UserRole" Type="Self.UserRole" Multiplicity="1" />
+    <End Role="UserRoleMap" Type="Self.UserRoleMap" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserRole">
+        <PropertyRef Name="RoleID" />
+      </Principal>
+      <Dependent Role="UserRoleMap">
+        <PropertyRef Name="RoleID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_UserRoleMap_User">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="UserRoleMap" Type="Self.UserRoleMap" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="UserRoleMap">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Function Name="fn_diagramobjects" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="int" />
+  <Function Name="sp_alterdiagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+    <Parameter Name="version" Type="int" Mode="In" />
+    <Parameter Name="definition" Type="varbinary(max)" Mode="In" />
+  </Function>
+  <Function Name="sp_creatediagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+    <Parameter Name="version" Type="int" Mode="In" />
+    <Parameter Name="definition" Type="varbinary(max)" Mode="In" />
+  </Function>
+  <Function Name="sp_dropdiagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+  </Function>
+  <Function Name="sp_GetChargePercentage" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="ProjectCost" Type="decimal" Mode="In" />
+    <Parameter Name="ServiceTypeID" Type="int" Mode="In" />
+    <Parameter Name="AsOfDate" Type="date" Mode="In" />
+  </Function>
+  <Function Name="sp_helpdiagramdefinition" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+  </Function>
+  <Function Name="sp_helpdiagrams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+  </Function>
+  <Function Name="sp_renamediagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+    <Parameter Name="new_diagramname" Type="nvarchar" Mode="In" />
+  </Function>
+  <Function Name="sp_upgraddiagrams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <EntityContainer Name="RAJERP_SOEE_DBModelStoreContainer">
+    <EntitySet Name="ChargeSlab" EntityType="Self.ChargeSlab" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Customers" EntityType="Self.Customers" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Project" EntityType="Self.Project" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ProjectChargeSlab" EntityType="Self.ProjectChargeSlab" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ServiceType" EntityType="Self.ServiceType" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="SOEE" EntityType="Self.SOEE" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="SOEEApprovalHistory" EntityType="Self.SOEEApprovalHistory" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="SOEEItem" EntityType="Self.SOEEItem" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="TaxRate" EntityType="Self.TaxRate" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="UserRole" EntityType="Self.UserRole" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="UserRoleMap" EntityType="Self.UserRoleMap" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK_ChargeSlab_ServiceType" Association="Self.FK_ChargeSlab_ServiceType">
+      <End Role="ServiceType" EntitySet="ServiceType" />
+      <End Role="ChargeSlab" EntitySet="ChargeSlab" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Hist_SOEE" Association="Self.FK_Hist_SOEE">
+      <End Role="SOEE" EntitySet="SOEE" />
+      <End Role="SOEEApprovalHistory" EntitySet="SOEEApprovalHistory" />
+    </AssociationSet>
+    <AssociationSet Name="FK_PCS_ChargeSlab" Association="Self.FK_PCS_ChargeSlab">
+      <End Role="ChargeSlab" EntitySet="ChargeSlab" />
+      <End Role="ProjectChargeSlab" EntitySet="ProjectChargeSlab" />
+    </AssociationSet>
+    <AssociationSet Name="FK_PCS_Project" Association="Self.FK_PCS_Project">
+      <End Role="Project" EntitySet="Project" />
+      <End Role="ProjectChargeSlab" EntitySet="ProjectChargeSlab" />
+    </AssociationSet>
+    <AssociationSet Name="FK_SOEE_Customer" Association="Self.FK_SOEE_Customer">
+      <End Role="Customers" EntitySet="Customers" />
+      <End Role="SOEE" EntitySet="SOEE" />
+    </AssociationSet>
+    <AssociationSet Name="FK_SOEE_Project" Association="Self.FK_SOEE_Project">
+      <End Role="Project" EntitySet="Project" />
+      <End Role="SOEE" EntitySet="SOEE" />
+    </AssociationSet>
+    <AssociationSet Name="FK_SOEEItem_ServiceType" Association="Self.FK_SOEEItem_ServiceType">
+      <End Role="ServiceType" EntitySet="ServiceType" />
+      <End Role="SOEEItem" EntitySet="SOEEItem" />
+    </AssociationSet>
+    <AssociationSet Name="FK_SOEEItem_SOEE" Association="Self.FK_SOEEItem_SOEE">
+      <End Role="SOEE" EntitySet="SOEE" />
+      <End Role="SOEEItem" EntitySet="SOEEItem" />
+    </AssociationSet>
+    <AssociationSet Name="FK_UserRoleMap_Role" Association="Self.FK_UserRoleMap_Role">
+      <End Role="UserRole" EntitySet="UserRole" />
+      <End Role="UserRoleMap" EntitySet="UserRoleMap" />
+    </AssociationSet>
+    <AssociationSet Name="FK_UserRoleMap_User" Association="Self.FK_UserRoleMap_User">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="UserRoleMap" EntitySet="UserRoleMap" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

@@ -1,0 +1,29 @@
+﻿@model List<RAJERP_SOEE.Models.Customer>
+@{
+    ViewBag.Title = "Customers";
+}
+
+<h3>Customers</h3>
+<p><a class="btn btn-success" href="@Url.Action("Create")">Add Customer</a></p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Active</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.CustomerName</td>
+                <td>@c.ContactPerson</td>
+                <td>@c.Email</td>
+                <td>@c.Phone</td>
+                <td>@(c.IsActive ? "Yes" : "No")</td>
+                <td>
+                    <a class="btn btn-sm btn-info" href="@Url.Action("Edit", new { id = c.CustomerID })">Edit</a>
+                    <a class="btn btn-sm btn-danger" href="@Url.Action("Delete", new { id = c.CustomerID })">Deactivate</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

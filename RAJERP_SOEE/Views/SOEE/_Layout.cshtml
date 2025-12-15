@@ -1,0 +1,17 @@
+﻿@if (User?.Identity?.IsAuthenticated ?? false)
+{
+    <div class="navbar-text navbar-right">
+        Signed in as: <strong>@User.Identity.Name</strong>
+        @{
+// try to show roles quickly via Ajax (optional) or server-side ViewBag
+        }
+        <a href="@Url.Action("Logout","Login")" class="btn btn-link">Logout</a>
+    </div>
+            }
+
+@if (User.IsInRole("OIC"))
+{
+    <li>@Html.ActionLink("Charge Slabs", "Index", "ChargeSlab")</li>
+    <li>@Html.ActionLink("Add Project", "Create", "Project")</li>
+}
+

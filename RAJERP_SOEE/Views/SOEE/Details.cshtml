@@ -1,0 +1,235 @@
+﻿@model RAJERP_SOEE.Models.ViewModels.SOEEVM
+@{
+    ViewBag.Title = "SOE Details";
+}
+
+<style>
+    @@media print {
+        .no-print {
+            display: none !important;
+        }
+
+        table {
+            font-size: 12px;
+        }
+    }
+
+    th, td {
+        vertical-align: middle !important;
+    }
+</style>
+
+
+<div class="no-print mb-3">
+    <a href="@Url.Action("Index")" class="btn btn-secondary">Back</a>
+    <button onclick="window.print()" class="btn btn-primary">Print</button>
+</div>
+
+<h3>SOE Details</h3>
+
+<!-- ROLE-BASED APPROVAL BUTTONS -->
+<div class="no-print mb-3">
+
+    @* OIC submits *@
+    @if (Model.Status == "Draft" && Html.UserHasRole("OIC"))
+    {
+        <form method="post" action="/SOEE/Submit/@Model.SOEEID">
+            <button class="btn btn-primary">Submit to Finance Manager</button>
+        </form>
+    }
+
+    @* FM approves *@
+    @if (Model.Status == "Submitted" && Html.UserHasRole("FinanceManager"))
+    {
+        <form method="post" action="/SOEE/ApproveFM/@Model.SOEEID">
+            <button class="btn btn-warning">Approve (FM)</button>
+        </form>
+    }
+
+    @* FM request changes *@
+    @if ((Model.Status == "Submitted" || Model.Status == "ApprovedByFM")
+                && Html.UserHasRole("FinanceManager"))
+    {
+        <form method="post" action="/SOEE/RequestChanges/@Model.SOEEID">
+            <button class="btn btn-danger">Request Changes from OIC</button>
+        </form>
+    }
+
+    @* Director final approval *@
+    @if (Model.Status == "ApprovedByFM" && Html.UserHasRole("Director"))
+    {
+        <form method="post" action="/SOEE/ApproveDirector/@Model.SOEEID">
+            <button class="btn btn-success">Final Approve (Director)</button>
+        </form>
+    }
+
+</div>
+
+
+<hr />
+
+<!-- MASTER TOP DETAILS -->
+<div class="row">
+    <div class="col-md-6">
+
+        <table class="table table-striped table-bordered">
+            <tr>
+                <th>Ref No</th>
+                <td>@Model.SOEE.RefNo</td>
+            </tr>
+
+            <tr>
+                <th>Date</th>
+                <td>@Model.SOEE.Date.ToString("dd-MMM-yyyy")</td>
+            </tr>
+
+            <tr>
+                <th>Project</th>
+                <td>@Model.ProjectName</td>
+            </tr>
+
+            <tr>
+                <th>Customer Name</th>
+                <td>@Model.SOEE.CustomerName</td>
+            </tr>
+
+            <tr>
+                <th>Mark To</th>
+                <td>@Model.SOEE.MarkTo</td>
+            </tr>
+        </table>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <table class="table table-striped table-bordered">
+
+            <tr>
+                <th>Subject</th>
+                <td>@Model.SOEE.Subject</td>
+            </tr>
+
+            <tr>
+                <th>Reference</th>
+                <td>@Model.SOEE.ReferenceText</td>
+            </tr>
+
+            <tr>
+                <th>Content</th>
+                <td>@Html.Raw(Model.SOEE.Content.Replace("\n", "<br/>"))</td>
+            </tr>
+
+            <tr>
+                <th>Status</th>
+                <td>@Model.SOEE.Status</td>
+            </tr>
+
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- ITEMS TABLE -->
+<h4>Service Item Details</h4>
+
+<table class="table table-bordered table-hover">
+    <thead class="thead-dark">
+        <tr>
+            <th>#</th>
+            <th>Service Type</th>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Unit</th>
+            <th>Unit Cost</th>
+            <th>Total</th>
+            <th>RISL %</th>
+            <th>RISL Amt</th>
+            <th>CGST %</th>
+            <th>SGST %</th>
+            <th>Grand Total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @{
+            int i = 1;
+            decimal grandTotal = 0;
+        }
+
+        @foreach (var item in Model.SOEEItems)
+        {
+            grandTotal += item.GrandTotal;
+
+
+            <tr>
+                <td>@i</td>
+                <td>@item.ServiceTypeName</td>
+                <td>@item.DescriptionOfWork</td>
+                <td>@item.Quantity</td>
+                <td>@item.Unit</td>
+                <td>@item.UnitCost</td>
+                <td>@item.TotalAmount</td>
+                <td>@item.RislRate</td>
+                <td>@item.RislAmount</td>
+                <td>@item.CgstRate</td>
+                <td>@item.SgstRate</td>
+                <td><b>@item.GrandTotal</b></td>
+            </tr>
+
+            i++;
+        }
+    </tbody>
+
+    <tfoot>
+        <tr style="background-color:#f0f0f0; font-weight:bold;">
+            <td colspan="11" class="text-right">Overall Total</td>
+            <td>@grandTotal</td>
+        </tr>
+    </tfoot>
+</table>
+
+<br />
+<div class="no-print">
+    @if (Html.UserHasRole("OIC") && Model.Status == "Draft")
+    {
+        <a href="@Url.Action("Edit", new { id = Model.SOEE.SOEEID })" class="btn btn-warning">Edit</a>
+    }
+
+    @if (Html.UserHasRole("FinanceManager") && (Model.Status == "Draft" || Model.Status == "Submitted"))
+    {
+        <a href="@Url.Action("Edit", new { id = Model.SOEE.SOEEID })" class="btn btn-warning">Edit</a>
+    }
+
+    @if (Html.UserHasRole("Director"))
+    {
+        <span class="text-muted">Director cannot edit.</span>
+    }
+</div>
+
+
+
+<h4>Approval History</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Status</th>
+            <th>Action By</th>
+            <th>Action Date</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.SOEE.SOEEApprovalHistories.OrderBy(h => h.ActionDate))
+        {
+            <tr>
+                <td>@h.Status</td>
+                <td>@h.ActionBy</td>
+                <td>@h.ActionDate.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                <td>@h.Remarks</td>
+            </tr>
+        }
+    </tbody>
+</table>
+

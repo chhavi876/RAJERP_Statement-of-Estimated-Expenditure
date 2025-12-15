@@ -1,0 +1,37 @@
+﻿@model RAJERP_SOEE.Models.ViewModels.ProjectVM
+
+<h3>Add Project</h3>
+<hr />
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label>Project Name</label>
+        @Html.TextBoxFor(m => m.ProjectName,
+            new { @class = "form-control", required = "required" })
+    </div>
+
+    <div class="form-group">
+        <label>Customer</label>
+        @Html.DropDownListFor(m => m.CustomerID,
+            (SelectList)ViewBag.Customers,
+            "-- Select Customer --",
+            new { @class = "form-control", required = "required" })
+    </div>
+
+    <div class="form-group">
+        <label>Project Cost</label>
+        @Html.TextBoxFor(m => m.ProjectCost,
+            new { @class = "form-control", type = "number", step = "0.01" })
+    </div>
+
+    <div class="form-group">
+        <label>Mark To</label>
+        @Html.TextBoxFor(m => m.MarkTo,
+            new { @class = "form-control" })
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+}

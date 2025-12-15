@@ -1,0 +1,360 @@
+﻿@model RAJERP_SOEE.Models.ViewModels.SOEEVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+
+<h3>Create SOEE</h3>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.LabelFor(m => m.RefNo)
+                @* client validation: allow letters, numbers, dash and slash only *@
+                @Html.TextBoxFor(m => m.RefNo, new
+           {
+               @class = "form-control",
+               required = "required",
+               pattern = "[A-Za-z0-9\\-\\/]+",
+               title = "Only letters, numbers, dash (-) and slash (/)"
+           })
+                @Html.ValidationMessageFor(m => m.RefNo)
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Date)
+                <input type="date"
+                       name="Date"
+                       class="form-control"
+                       value="@Model.Date.ToString("yyyy-MM-dd")"
+                       required
+                       min="2000-01-01"
+                       max="2100-12-31" />
+            </div>
+
+
+            <div class="form-group">
+                <label>Project</label>
+                @Html.DropDownListFor(m => m.ProjectID,
+        (SelectList)ViewBag.Projects,
+        "-- Select Project --",
+        new { @class = "form-control", id = "ProjectID" })
+
+                <div style="margin-top:6px;">
+                    <a href="javascript:void(0)" onclick="openProjectPopup()" class="btn btn-xs btn-default">
+                        + Add Project
+                    </a>
+                    <button type="button" class="btn btn-xs btn-info" id="refreshProjects">
+                        Refresh Projects
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.CustomerID, "Customer")
+                @Html.DropDownListFor(m => m.CustomerID,
+        (SelectList)ViewBag.Customers,
+        "-- Select Customer --",
+        new { @class = "form-control", id = "CustomerID" })
+            </div>
+
+            <div style="margin-top:6px;">
+                <a href="@Url.Action("Create", "Customer")" target="_blank" class="btn btn-xs btn-default">Add Customer</a>
+                <button type="button" id="refreshCustomers" class="btn btn-xs btn-info">Refresh Customers</button>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.MarkTo)
+                @Html.TextBoxFor(m => m.MarkTo, new { @class = "form-control", id = "MarkTo" })
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.LabelFor(m => m.Subject)
+                @Html.TextBoxFor(m => m.Subject, new { @class = "form-control" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.ReferenceText)
+                @Html.TextAreaFor(m => m.ReferenceText, new { @class = "form-control", rows = 3 })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Content)
+                @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = 3 })
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <h4>Items</h4>
+
+    <div class="table-responsive">
+        <table class="table table-bordered" id="itemsTable">
+            <thead>
+                <tr>
+                    <th>Service Type</th>
+                    <th>Description</th>
+                    <th style="width:80px">Qty</th>
+                    <th style="width:80px">Unit</th>
+                    <th style="width:120px">Unit Cost</th>
+                    <th>Total</th>
+                    <th>RISL %</th>
+                    <th>RISL Amt</th>
+                    <th>CGST</th>
+                    <th>SGST</th>
+                    <th>Grand Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.SOEEItems.Count; i++)
+                {
+                    <tr class="itemRow">
+                        <td>
+                            @Html.DropDownListFor(m => m.SOEEItems[i].ServiceTypeID,
+                                (SelectList)ViewBag.ServiceTypes, "--",
+                                new { @class = "form-control serviceType" })
+                        </td>
+
+                        <td>@Html.TextBoxFor(m => m.SOEEItems[i].DescriptionOfWork, new { @class = "form-control description" })</td>
+
+                        @* Qty: enforce integers on client (digits only) *@
+                        <td>
+                            @Html.TextBoxFor(m => m.SOEEItems[i].Quantity, new
+                       {
+                           @class = "form-control qty",
+                           type = "number",
+                           step = "1",
+                           min = "1",
+                           required = "required",
+                           oninput = "this.value = this.value.replace(/[^0-9]/g,'');"
+                       })
+                        </td>
+
+                        <td>@Html.TextBoxFor(m => m.SOEEItems[i].Unit, new { @class = "form-control unit" })</td>
+
+                        @* UnitCost: block 'e' and letters on keyboard + allow decimals *@
+                        <td>
+                            @Html.TextBoxFor(m => m.SOEEItems[i].UnitCost, new
+                       {
+                           @class = "form-control unitCost",
+                           type = "number",
+                           step = "0.01",
+                           min = "0",
+                           required = "required",
+                           onkeydown = "return event.key !== 'e' && event.key !== 'E' && event.key !== '+' && event.key !== '-';",
+                           oninput = "this.value = this.value.replace(/[^0-9\\.]/g,'');"
+                       })
+                        </td>
+
+                        <td><input class="form-control total" readonly /></td>
+                        <td><input class="form-control rislRate" readonly /></td>
+                        <td><input class="form-control rislAmt" readonly /></td>
+                        <td><input class="form-control cgstAmt" readonly /></td>
+                        <td><input class="form-control sgstAmt" readonly /></td>
+                        <td><input class="form-control grandTotal" readonly /></td>
+
+                        <td><button type="button" class="btn btn-danger removeRow">-</button></td>
+
+                        @Html.HiddenFor(m => m.SOEEItems[i].ItemID)
+                        @Html.HiddenFor(m => m.SOEEItems[i].TotalAmount)
+                        @Html.HiddenFor(m => m.SOEEItems[i].RislRate)
+                        @Html.HiddenFor(m => m.SOEEItems[i].RislAmount)
+                        @Html.HiddenFor(m => m.SOEEItems[i].CgstAmount)
+                        @Html.HiddenFor(m => m.SOEEItems[i].SgstAmount)
+                        @Html.HiddenFor(m => m.SOEEItems[i].GrandTotal)
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-right">
+        <h4>Total: <span id="TotalAmount">0.00</span></h4>
+    </div>
+
+    <button type="button" id="addItem" class="btn btn-success">Add Item</button>
+    <input type="submit" value="Save SOEE" class="btn btn-primary" />
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+
+    <script>
+    // helper: recalc one row
+    function recalcRow($row) {
+    var qty = parseInt($row.find(".qty").val()) || 0;
+    var rate = parseFloat($row.find(".unitCost").val()) || 0;
+
+    var subTotal = qty * rate;
+    $row.find(".total").val(subTotal.toFixed(2));
+    $row.find("input[name$='.TotalAmount']").val(subTotal.toFixed(2));
+
+    var serviceTypeId = parseInt($row.find(".serviceType").val()) || 0;
+    var projectId = parseInt($("#ProjectID").val()) || 0;
+
+    if (!serviceTypeId || !projectId || subTotal <= 0) {
+        $row.find(".rislRate, .rislAmt, .cgstAmt, .sgstAmt, .grandTotal").val("");
+        recalcOverall();
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("GetChargePercent","SOEE")',
+        type: 'POST',
+        data: { projectId: projectId, serviceTypeId: serviceTypeId, amount: subTotal },
+        success: function (data) {
+
+            var rislPercent = parseFloat(data.percentage) || 0;
+            var cgstPercent = parseFloat(data.cgst) || 0;
+            var sgstPercent = parseFloat(data.sgst) || 0;
+
+            // STEP 1: RISL
+            var rislAmt = subTotal * rislPercent / 100;
+
+            // STEP 2: NET
+            var netAmount = subTotal + rislAmt;
+
+            // STEP 3: TAX ON NET
+            var cgstAmt = netAmount * cgstPercent / 100;
+            var sgstAmt = netAmount * sgstPercent / 100;
+
+            // STEP 4: GRAND
+            var grand = netAmount + cgstAmt + sgstAmt;
+
+            // Visible
+            $row.find(".rislRate").val(rislPercent.toFixed(2));
+            $row.find(".rislAmt").val(rislAmt.toFixed(2));
+            $row.find(".cgstAmt").val(cgstAmt.toFixed(2));
+            $row.find(".sgstAmt").val(sgstAmt.toFixed(2));
+            $row.find(".grandTotal").val(grand.toFixed(2));
+
+            // Hidden (POST)
+            $row.find("input[name$='.RislRate']").val(rislPercent.toFixed(2));
+            $row.find("input[name$='.RislAmount']").val(rislAmt.toFixed(2));
+            $row.find("input[name$='.CgstAmount']").val(cgstAmt.toFixed(2));
+            $row.find("input[name$='.SgstAmount']").val(sgstAmt.toFixed(2));
+            $row.find("input[name$='.GrandTotal']").val(grand.toFixed(2));
+
+            recalcOverall();
+        }
+    });
+}
+
+
+    function recalcOverall() {
+        var sum = 0;
+        $(".grandTotal").each(function () {
+            var v = parseFloat($(this).val()) || 0;
+            sum += v;
+        });
+        $("#TotalAmount").text(sum.toFixed(2));
+    }
+
+    // trigger recalc on relevant changes
+    $(document).on("change keyup", ".qty, .unitCost, .serviceType", function () {
+        var $row = $(this).closest("tr");
+        recalcRow($row);
+    });
+
+    // Add item: clone last row and adjust names for model binder
+    $("#addItem").on("click", function () {
+        var $tbody = $("#itemsTable tbody");
+        var $last = $tbody.find("tr.itemRow:last");
+        var newIndex = $tbody.find("tr.itemRow").length;
+        var $clone = $last.clone();
+
+        // clear values in clone
+        $clone.find("input, textarea").val("");
+        $clone.find("select").val("");
+
+        // update indexed name attributes for model binding
+        $clone.find("select, input, textarea").each(function () {
+            var name = $(this).attr("name");
+            if (!name) return;
+            // change [0] -> [newIndex]
+            var newName = name.replace(/\[\d+\]/, "[" + newIndex + "]");
+            $(this).attr("name", newName);
+        });
+
+        $clone.appendTo($tbody);
+    });
+
+    // Remove row
+    $(document).on("click", ".removeRow", function () {
+        var $rows = $("#itemsTable tbody tr.itemRow");
+        if ($rows.length <= 1) {
+            alert("At least one item is required.");
+            return;
+        }
+        $(this).closest("tr").remove();
+        recalcOverall();
+    });
+
+    // When project selection changes, fetch project info and auto-fill customer/markTo
+    $("#ProjectID").on("change", function () {
+        var pid = parseInt($(this).val()) || 0;
+        if (!pid) {
+            $("#CustomerName").val("");
+            $("#MarkTo").val("");
+            return;
+        }
+        $.ajax({
+            url: '@Url.Action("GetProjectInfo","SOEE")',
+            type: 'POST',
+            data: { projectId: pid },
+            success: function (res) {
+                if (res && !res.error) {
+                    $("#CustomerName").val(res.customerName || "");
+                    $("#MarkTo").val(res.markTo || "");
+                    // optional: store project cost in a hidden field if needed
+                    $("input[name='ProjectCost']").remove();
+                    $("<input type='hidden' name='ProjectCost' />").val(res.projectCost || 0).appendTo("form");
+                } else {
+                    console.log("GetProjectInfo error:", res && res.error);
+                }
+            },
+            error: function (xhr) {
+                console.log("GetProjectInfo AJAX error", xhr.responseText || xhr.statusText);
+            }
+        });
+    });
+        $(document).ready(function () {
+            $(".itemRow").each(function () {
+                recalcRow($(this));
+            });
+        });
+
+
+        function openProjectPopup() {
+            var win = window.open("/Project/Create", "_blank", "width=800,height=700");
+
+            var timer = setInterval(function () {
+                if (win.closed) {
+                    clearInterval(timer);
+                    refreshProjects();
+                }
+            }, 500);
+        }
+
+        function refreshProjects() {
+            $.get("/Project/GetActiveProjects", function (data) {
+                var ddl = $("#ProjectID");
+                ddl.empty();
+                ddl.append(`<option value="">-- Select Project --</option>`);
+
+                $.each(data, function (i, p) {
+                    ddl.append(`<option value="${p.ProjectID}">${p.ProjectName}</option>`);
+                });
+            });
+        }
+
+    </script>
+}

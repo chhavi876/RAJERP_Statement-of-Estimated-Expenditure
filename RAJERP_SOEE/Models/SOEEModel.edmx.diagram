@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="82f9c5c2b9ec408c800447dbb8ad443a" Name="Diagram1" ZoomLevel="33">
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.ChargeSlab" Width="1.5" PointX="0.75" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.Project" Width="1.5" PointX="0.75" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.ProjectChargeSlab" Width="1.5" PointX="3" PointY="4.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.ServiceType" Width="1.5" PointX="1.5" PointY="12.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.SOEE" Width="1.5" PointX="3" PointY="7.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.SOEEApprovalHistory" Width="1.5" PointX="5.25" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.SOEEItem" Width="1.5" PointX="8.25" PointY="7" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.sysdiagram" Width="1.5" PointX="5.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.TaxRate" Width="1.5" PointX="7.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.UserRole" Width="1.5" PointX="2.75" PointY="1.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.UserRoleMap" Width="1.5" PointX="5" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.User" Width="1.5" PointX="2.75" PointY="15.875" IsExpanded="true" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_ChargeSlab_ServiceType" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_PCS_ChargeSlab" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_PCS_Project" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_SOEE_Project" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_SOEEItem_ServiceType" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_Hist_SOEE" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_SOEEItem_SOEE" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_UserRoleMap_Role" ManuallyRouted="false" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_UserRoleMap_User" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="RAJERP_SOEE_DBModel.Customer" Width="1.5" PointX="10.375" PointY="0.75" />
+        <AssociationConnector Association="RAJERP_SOEE_DBModel.FK_SOEE_Customer" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

@@ -1,0 +1,36 @@
+﻿
+@model IEnumerable<RAJERP_SOEE.Models.ChargeSlab>
+
+<h3>Charge Slabs</h3>
+
+<a href="@Url.Action("Create")" class="btn btn-primary">Add Charge Slab</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Service Type</th>
+            <th>Min Cost</th>
+            <th>Max Cost</th>
+            <th>RISL %</th>
+            <th>CGST %</th>
+            <th>SGST %</th>
+            <th>Effective From</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in Model)
+        {
+            <tr>
+                <td>@x.ServiceType.ServiceTypeName</td>
+                <td>@x.MinProjectCost</td>
+                <td>@x.MaxProjectCost</td>
+                <td>@x.Percentage</td>
+                <td>@x.CgstPercent</td>
+                <td>@x.SgstPercent</td>
+                <td>@x.EffectiveFrom.ToShortDateString()</td>
+                <td>@(x.IsActive ? "Active" : "Inactive")</td>
+            </tr>
+        }
+    </tbody>
+</table>
