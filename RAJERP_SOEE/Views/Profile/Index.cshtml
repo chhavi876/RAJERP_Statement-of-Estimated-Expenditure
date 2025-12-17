@@ -1,0 +1,18 @@
+﻿@model RAJERP_SOEE.Models.ViewModels.ProfileVM
+
+<h3>My Profile</h3>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Username</th>
+        <td>@Model.Username</td>
+    </tr>
+    <tr>
+        <th>Full Name</th>
+        <td>@Model.FullName</td>
+    </tr>
+    <tr>
+        <th>Status</th>
+        <td>@(Model.IsActive ? "Active" : "Inactive")</td>
+    </tr>
+</table>

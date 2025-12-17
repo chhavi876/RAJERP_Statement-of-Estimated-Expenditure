@@ -11,7 +11,7 @@ namespace RAJERP_SOEE.Models.ViewModels
         public string ServiceTypeName { get; set; }  // optional for display
         public string DescriptionOfWork { get; set; }
         public decimal Quantity { get; set; }
-        public string Unit { get; set; }
+        public string Unit { get; set; } // optional, unused
         public decimal UnitCost { get; set; }
         public decimal TotalAmount { get; set; }     // Quantity * UnitCost
 

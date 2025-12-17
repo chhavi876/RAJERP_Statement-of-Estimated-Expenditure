@@ -1,0 +1,36 @@
+﻿@{
+    ViewBag.Title = "My Profile";
+}
+
+<h3>My Profile</h3>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Full Name</th>
+        <td>@ViewBag.FullName</td>
+    </tr>
+
+    <tr>
+        <th>Login Name</th>
+        <td>@ViewBag.LoginName</td>
+    </tr>
+
+    <tr>
+        <th>Mobile</th>
+        <td>@ViewBag.Mobile</td>
+    </tr>
+
+    <tr>
+        <th>Status</th>
+        <td>
+            @if (ViewBag.IsActive)
+            {
+                <span class="text-success">Active</span>
+            }
+            else
+            {
+                <span class="text-danger">Inactive</span>
+            }
+        </td>
+    </tr>
+</table>

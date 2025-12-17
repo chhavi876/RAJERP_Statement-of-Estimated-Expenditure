@@ -4,6 +4,14 @@
 }
 
 <h3>Edit SOEE</h3>
+@if (!User.IsInRole("OIC"))
+{
+    <div class="alert alert-warning">
+        You are not allowed to edit this SOEE.
+    </div>
+    return;
+}
+
 <hr />
 
 @using (Html.BeginForm("Edit", "SOEE", FormMethod.Post))
@@ -85,7 +93,7 @@
                     <th>Service Type</th>
                     <th>Description</th>
                     <th style="width:70px">Qty</th>
-                    <th style="width:90px">Unit</th>
+                    
                     <th style="width:100px">Unit Cost</th>
                     <th>Total</th>
                     <th>RISL %</th>

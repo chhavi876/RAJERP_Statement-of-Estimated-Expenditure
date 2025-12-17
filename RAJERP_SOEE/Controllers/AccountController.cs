@@ -10,6 +10,7 @@ using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using RAJERP_SOEE.Models;
 
+
 namespace RAJERP_SOEE.Controllers
 {
     [Authorize]
@@ -90,6 +91,36 @@ namespace RAJERP_SOEE.Controllers
                     return View(model);
             }
         }
+
+
+        public ActionResult Profile()
+        {
+            int userId;
+            if (!int.TryParse(User.Identity.Name, out userId))
+                return RedirectToAction("Login", "Account");
+
+            using (var db = new RAJERP_SOEE_DBEntities1())
+            {
+                var user = db.Users
+                             .Include("UserRoleMaps.UserRole")
+                             .FirstOrDefault(u => u.UserID == userId);
+
+                if (user == null)
+                    return HttpNotFound();
+
+                return View(user);
+            }
+        }
+
+        public ActionResult Logout()
+        {
+            System.Web.Security.FormsAuthentication.SignOut();
+            Session.Clear();
+            Session.Abandon();
+
+            return RedirectToAction("Index", "Login");
+        }
+
 
         //
         // GET: /Account/VerifyCode

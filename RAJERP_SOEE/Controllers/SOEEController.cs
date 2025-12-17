@@ -33,6 +33,7 @@ namespace RAJERP_SOEE.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(SOEEVM vm)
         {
+            
             // Backend guard: only OIC can create
             if (!UserHasRole("OIC"))
                 return new HttpUnauthorizedResult("Only OIC can create SOEE.");
@@ -52,6 +53,7 @@ namespace RAJERP_SOEE.Controllers
             // Validate items
             if (vm.SOEEItems == null || !vm.SOEEItems.Any())
             {
+
                 ModelState.AddModelError("", "At least one item is required.");
             }
             else
@@ -74,33 +76,66 @@ namespace RAJERP_SOEE.Controllers
                     }
                 }
             }
+            if (vm.ProjectID <= 0)
+            {
+                ModelState.AddModelError("ProjectID", "Project is required.");
+            }
+
 
             if (!ModelState.IsValid)
             {
-                PopulateDropdowns();
-                return View(vm);
+                var errors = ModelState
+                    .Where(x => x.Value.Errors.Count > 0)
+                    .Select(x => new
+                    {
+                        Field = x.Key,
+                        Errors = x.Value.Errors.Select(e => e.ErrorMessage).ToList()
+                    })
+                    .ToList();
+
+                
             }
+            if (vm.SOEEItems == null || vm.SOEEItems.Count == 0)
+            {
+                throw new Exception("SOEEItems NOT POSTED");
+            }
+
 
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
                 {
+                    var customer = db.Customers.Find(vm.CustomerID);
+
                     var soee = new SOEE
                     {
                         RefNo = vm.RefNo,
                         Date = vm.Date,
                         ProjectID = vm.ProjectID,
                         CustomerID = vm.CustomerID,
-                        CustomerName = vm.CustomerName,
+                        CustomerName = customer != null ? customer.CustomerName : null,
                         MarkTo = vm.MarkTo,
                         Subject = vm.Subject,
                         ReferenceText = vm.ReferenceText,
                         Content = vm.Content,
-                        Status = vm.Status,
-                        CreatedDate = DateTime.Now
+                        Status = "Draft",
+                        CreatedDate = DateTime.Now,
+                        TotalAmount = 0
                     };
 
+                    soee.Status = "Draft";
+                    soee.TotalAmount = 0;
+
                     db.SOEEs.Add(soee);
+                    bool refExists = db.SOEEs.Any(x => x.RefNo == vm.RefNo);
+
+                    if (refExists)
+                    {
+                        ModelState.AddModelError("RefNo", "This Reference No already exists.");
+                        PopulateDropdowns();
+                        return View(vm);
+                    }
+
                     db.SaveChanges(); // get SOEEID
 
                     decimal soeeTotal = 0m;
@@ -133,7 +168,7 @@ namespace RAJERP_SOEE.Controllers
                             ServiceTypeID = itemVm.ServiceTypeID,
                             DescriptionOfWork = itemVm.DescriptionOfWork,
                             Quantity = qty,
-                            Unit = itemVm.Unit,              // ✅ STRING
+                            //Unit = itemVm.Unit,              // ✅ STRING
                             UnitCost = itemVm.UnitCost,
 
                             TotalAmount = subTotal,
@@ -170,7 +205,11 @@ namespace RAJERP_SOEE.Controllers
         // GET: SOEE/Details/5
         public ActionResult Details(int id)
         {
-            var soee = db.SOEEs.Find(id);
+            var soee = db.SOEEs
+    .Include(s => s.Customer)
+    .Include(s => s.SOEEItems.Select(i => i.ServiceType))
+    .FirstOrDefault(s => s.SOEEID == id);
+
             if (soee == null) return HttpNotFound();
 
             var vm = new SOEEVM
@@ -181,7 +220,10 @@ namespace RAJERP_SOEE.Controllers
                 Date = soee.Date,
                 ProjectID = soee.ProjectID ?? 0,
                 CustomerID = soee.CustomerID,
-                CustomerName = soee.Customer != null ? soee.Customer.CustomerName : "",
+                CustomerName = soee.Customer != null
+    ? soee.Customer.CustomerName
+    : soee.CustomerName, // fallback for old records
+
                 MarkTo = soee.MarkTo,
                 Subject = soee.Subject,
                 ReferenceText = soee.ReferenceText,
@@ -193,7 +235,10 @@ namespace RAJERP_SOEE.Controllers
                 {
                     ItemID = i.ItemID,
                     ServiceTypeID = i.ServiceTypeID,
-                    ServiceTypeName = i.ServiceType?.ServiceTypeName,
+                    ServiceTypeName = i.ServiceType != null
+    ? i.ServiceType.ServiceTypeName
+    : ""
+,
                     DescriptionOfWork = i.DescriptionOfWork,
                     Quantity = i.Quantity ?? 0,
                     Unit = i.Unit,
@@ -560,7 +605,7 @@ namespace RAJERP_SOEE.Controllers
                     ServiceTypeID = item.ServiceTypeID,
                     DescriptionOfWork = item.DescriptionOfWork,
                     Quantity = item.Quantity,
-                    Unit = item.Unit,
+                    
                     UnitCost = item.UnitCost,
                     TotalAmount = item.TotalAmount,
                     RislRate = item.RislRate,

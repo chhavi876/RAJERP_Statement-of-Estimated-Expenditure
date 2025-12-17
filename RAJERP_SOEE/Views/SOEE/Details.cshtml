@@ -90,7 +90,7 @@
 
             <tr>
                 <th>Customer Name</th>
-                <td>@Model.SOEE.CustomerName</td>
+                <td>@Model.CustomerName</td>
             </tr>
 
             <tr>
@@ -141,7 +141,7 @@
             <th>Service Type</th>
             <th>Description</th>
             <th>Qty</th>
-            <th>Unit</th>
+            
             <th>Unit Cost</th>
             <th>Total</th>
             <th>RISL %</th>
@@ -168,7 +168,7 @@
                 <td>@item.ServiceTypeName</td>
                 <td>@item.DescriptionOfWork</td>
                 <td>@item.Quantity</td>
-                <td>@item.Unit</td>
+                
                 <td>@item.UnitCost</td>
                 <td>@item.TotalAmount</td>
                 <td>@item.RislRate</td>
@@ -192,20 +192,24 @@
 
 <br />
 <div class="no-print">
+
+    @* Only OIC can edit, and only when Draft *@
     @if (Html.UserHasRole("OIC") && Model.Status == "Draft")
     {
-        <a href="@Url.Action("Edit", new { id = Model.SOEE.SOEEID })" class="btn btn-warning">Edit</a>
+        <a href="@Url.Action("Edit", new { id = Model.SOEE.SOEEID })"
+           class="btn btn-warning">
+            Edit
+        </a>
     }
-
-    @if (Html.UserHasRole("FinanceManager") && (Model.Status == "Draft" || Model.Status == "Submitted"))
+    else if (Html.UserHasRole("FinanceManager"))
     {
-        <a href="@Url.Action("Edit", new { id = Model.SOEE.SOEEID })" class="btn btn-warning">Edit</a>
+        <span class="text-muted">Finance Manager cannot edit.</span>
     }
-
-    @if (Html.UserHasRole("Director"))
+    else if (Html.UserHasRole("Director"))
     {
         <span class="text-muted">Director cannot edit.</span>
     }
+
 </div>
 
 
